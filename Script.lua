@@ -1,970 +1,441 @@
-local Players = game:GetService("Players")
-local UserInputService = game:GetService("UserInputService")
-local Lighting = game:GetService("Lighting")
-local RunService = game:GetService("RunService")
-local VirtualInputManager = game:GetService("VirtualInputManager")
-local CoreGui = game:GetService("CoreGui")
+--[[
+    ================================================================
+    [ SCRIPT INFORMATION ]
+    Project: Custom Script
+    Author: OYB
+    YouTube: https://www.youtube.com/channel/UCAlXXV1Hbvf7WbfXARuVtiQ
+    
+    [ TERMS AND CONDITIONS ]
+    - You ARE allowed to use and modify this script for your own games.
+    - You ARE NOT allowed to re-upload, redistribute, or claim 
+      ownership of this script.
+    - Removing or altering these credits is strictly prohibited.
+    
+    Copyright (c) 2026 OYB. All rights reserved.
+    ================================================================
+]]
+local Config = {
+    -- [1] PlatoBoost Settings
+    ServiceId       = 29223, -- Your PlatoBoost Service ID
+    PlatoSecret     = "b2ddae15-1581-41ab-a4f0-8111ead283d6", -- Your PlatoBoost Secret Key
 
-local player = Players.LocalPlayer
-local character = player.Character or player.CharacterAdded:Wait()
-local rootPart = character:WaitForChild("HumanoidRootPart")
+    -- [2] Anti-Bypass / Global Secret Variable
+    Secret          = "Code", -- This makes the script ONLY run from the key script. Even if they copy the original obfuscated script to bypass the key, they won't be able to!
+    
+    -- [3] Scripts & Links
+    MainScriptURL   = "https://raw.githubusercontent.com/mukhalkivbohdancats-dev/HyperDeltaHub/refs/heads/main/HyperDeltaHub.lua", -- The raw URL of your main script
+    
+    -- [4] Social Media Settings (Set to true to show, false to hide)
+    ShowDiscord     = false,
+    DiscordURL      = "https://discord.gg/kT55J724BK",
+    
+    ShowInstagram   = false,
+    InstagramURL    = "https://www.instagram.com/oyb0i/",
+    
+    ShowYoutube     = false,
+    YoutubeURL      = "https://www.youtube.com/channel/UCAlXXV1Hbvf7WbfXARuVtiQ",
 
--- ==========================================
--- ЗБЕРЕЖЕННЯ ОРИГІНАЛЬНИХ НАЛАШТУВАНЬ
--- ==========================================
-local originalSpeed = 16
-local originalJumpPower = 50
-local originalUseJumpPower = true
+    -- [5] File System
+    KeyFileName     = "key.txt", -- The name of the file where the valid key will be saved for auto-login
 
-local function saveOriginals()
-	local char = player.Character
-	if char and char:FindFirstChildOfClass("Humanoid") then
-		originalSpeed = char:FindFirstChildOfClass("Humanoid").WalkSpeed
-		originalJumpPower = char:FindFirstChildOfClass("Humanoid").JumpPower
-		originalUseJumpPower = char:FindFirstChildOfClass("Humanoid").UseJumpPower
-	end
-end
-saveOriginals()
+    -- [6] GUI Management
+    OldGuiName      = "Hyper Delta Hub", -- Name of the old GUI to destroy if it's already open
+    MainGuiName     = "Hyper Delta Hub", -- Name of the main script's GUI to check if it's already executing
 
--- Очищення попередніх версій
-if CoreGui:FindFirstChild("QuantumDeltaHub") then
-	CoreGui.QuantumDeltaHub:Destroy()
-elseif player:WaitForChild("PlayerGui"):FindFirstChild("QuantumDeltaHub") then
-	player.PlayerGui.QuantumDeltaHub:Destroy()
-end
+    -- [7] Hub Information & UI Text
+    HubName         = "Hyper Delta Hub", -- The main title shown at the top of the GUI
+    HubDescription  = "Universal Script" -- The text shown below the title
+}
 
--- ==========================================
--- ОСНОВНЕ СТВОРЕННЯ GUI
--- ==========================================
-local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "QuantumDeltaHub"
-screenGui.ResetOnSpawn = false
-screenGui.DisplayOrder = 9999999 
-screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+-------------------------------------------------------------------------------
+--! LIBRARIES (JSON & CRYPTOGRAPHY) - DO NOT MODIFY
+-------------------------------------------------------------------------------
+local a=2^32;local b=a-1;local function c(d,e)local f,g=0,1;while d~=0 or e~=0 do local h,i=d%2,e%2;local j=(h+i)%2;f=f+j*g;d=math.floor(d/2)e=math.floor(e/2)g=g*2 end;return f%a end;local function k(d,e,l,...)local m;if e then d=d%a;e=e%a;m=c(d,e)if l then m=k(m,l,...)end;return m elseif d then return d%a else return 0 end end;local function n(d,e,l,...)local m;if e then d=d%a;e=e%a;m=(d+e-c(d,e))/2;if l then m=n(m,l,...)end;return m elseif d then return d%a else return b end end;local function o(p)return b-p end;local function q(d,r)if r<0 then return lshift(d,-r)end;return math.floor(d%2^32/2^r)end;local function s(p,r)if r>31 or r<-31 then return 0 end;return q(p%a,r)end;local function lshift(d,r)if r<0 then return s(d,-r)end;return d*2^r%2^32 end;local function t(p,r)p=p%a;r=r%32;local u=n(p,2^r-1)return s(p,r)+lshift(u,32-r)end;local v={0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2}local function w(x)return string.gsub(x,".",function(l)return string.format("%02x",string.byte(l))end)end;local function y(z,A)local x=""for B=1,A do local C=z%256;x=string.char(C)..x;z=(z-C)/256 end;return x end;local function D(x,B)local A=0;for B=B,B+3 do A=A*256+string.byte(x,B)end;return A end;local function E(F,G)local H=64-(G+9)%64;G=y(8*G,8)F=F.."\128"..string.rep("\0",H)..G;assert(#F%64==0)return F end;local function I(J)J[1]=0x6a09e667;J[2]=0xbb67ae85;J[3]=0x3c6ef372;J[4]=0xa54ff53a;J[5]=0x510e527f;J[6]=0x9b05688c;J[7]=0x1f83d9ab;J[8]=0x5be0cd19;return J end;local function K(F,B,J)local L={}for M=1,16 do L[M]=D(F,B+(M-1)*4)end;for M=17,64 do local N=L[M-15]local O=k(t(N,7),t(N,18),s(N,3))N=L[M-2]L[M]=(L[M-16]+O+L[M-7]+k(t(N,17),t(N,19),s(N,10)))%a end;local d,e,l,P,Q,R,S,T=J[1],J[2],J[3],J[4],J[5],J[6],J[7],J[8]for B=1,64 do local O=k(t(d,2),t(d,13),t(d,22))local U=k(n(d,e),n(d,l),n(e,l))local V=(O+U)%a;local W=k(t(Q,6),t(Q,11),t(Q,25))local X=k(n(Q,R),n(o(Q),S))local Y=(T+W+X+v[B]+L[B])%a;T=S;S=R;R=Q;Q=(P+Y)%a;P=l;l=e;e=d;d=(Y+V)%a end;J[1]=(J[1]+d)%a;J[2]=(J[2]+e)%a;J[3]=(J[3]+l)%a;J[4]=(J[4]+P)%a;J[5]=(J[5]+Q)%a;J[6]=(J[6]+R)%a;J[7]=(J[7]+S)%a;J[8]=(J[8]+T)%a end;local function Z(F)F=E(F,#F)local J=I({})for B=1,#F,64 do K(F,B,J)end;return w(y(J[1],4)..y(J[2],4)..y(J[3],4)..y(J[4],4)..y(J[5],4)..y(J[6],4)..y(J[7],4)..y(J[8],4))end;local e;local l={["\\"]="\\",["\""]="\"",["\b"]="b",["\f"]="f",["\n"]="n",["\r"]="r",["\t"]="t"}local P={["/"]="/"}for Q,R in pairs(l)do P[R]=Q end;local S=function(T)return"\\"..(l[T]or string.format("u%04x",T:byte()))end;local B=function(M)return"null"end;local v=function(M,z)local _={}z=z or{}if z[M]then error("circular reference")end;z[M]=true;if rawget(M,1)~=nil or next(M)==nil then local A=0;for Q in pairs(M)do if type(Q)~="number"then error("invalid table: mixed or invalid key types")end;A=A+1 end;if A~=#M then error("invalid table: sparse array")end;for a0,R in ipairs(M)do table.insert(_,e(R,z))end;z[M]=nil;return"["..table.concat(_,",").."]"else for Q,R in pairs(M)do if type(Q)~="string"then error("invalid table: mixed or invalid key types")end;table.insert(_,e(Q,z)..":"..e(R,z))end;z[M]=nil;return"{"..table.concat(_,",").."}"end end;local g=function(M)return'"'..M:gsub('[%z\1-\31\\\"]',S)..'"'end;local a1=function(M)if M~=M or M<=-math.huge or M>=math.huge then error("unexpected number value '"..tostring(M).."'")end;return string.format("%.14g",M)end;local j={["nil"]=B,["table"]=v,["string"]=g,["number"]=a1,["boolean"]=tostring}e=function(M,z)local x=type(M)local a2=j[x]if a2 then return a2(M,z)end;error("unexpected type '"..x.."'")end;local a3=function(M)return e(M)end;local a4;local N=function(...)local _={}for a0=1,select("#",...)do _[select(a0,...)]=true end;return _ end;local L=N(" ","\t","\r","\n")local p=N(" ","\t","\r","\n","]","}",",")local a5=N("\\","/",'"',"b","f","n","r","t","u")local m=N("true","false","null")local a6={["true"]=true,["false"]=false,["null"]=nil}local a7=function(a8,a9,aa,ab)for a0=a9,#a8 do if aa[a8:sub(a0,a0)]~=ab then return a0 end end;return#a8+1 end;local ac=function(a8,a9,J)local ad=1;local ae=1;for a0=1,a9-1 do ae=ae+1;if a8:sub(a0,a0)=="\n"then ad=ad+1;ae=1 end end;error(string.format("%s at line %d col %d",J,ad,ae))end;local af=function(A)local a2=math.floor;if A<=0x7f then return string.char(A)elseif A<=0x7ff then return string.char(a2(A/64)+192,A%64+128)elseif A<=0xffff then return string.char(a2(A/4096)+224,a2(A%4096/64)+128,A%64+128)elseif A<=0x10ffff then return string.char(a2(A/262144)+240,a2(A%262144/4096)+128,a2(A%4096/64)+128,A%64+128)end;error(string.format("invalid unicode codepoint '%x'",A))end;local ag=function(ah)local ai=tonumber(ah:sub(1,4),16)local aj=tonumber(ah:sub(7,10),16)if aj then return af((ai-0xd800)*0x400+aj-0xdc00+0x10000)else return af(ai)end end;local ak=function(a8,a0)local _=""local al=a0+1;local Q=al;while al<=#a8 do local am=a8:byte(al)if am<32 then ac(a8,al,"control character in string")elseif am==92 then _=_..a8:sub(Q,al-1)al=al+1;local T=a8:sub(al,al)if T=="u"then local an=a8:match("^[dD][89aAbB]%x%x\\u%x%x%x%x",al+1)or a8:match("^%x%x%x%x",al+1)or ac(a8,al-1,"invalid unicode escape in string")_=_..ag(an)al=al+#an else if not a5[T]then ac(a8,al-1,"invalid escape char '"..T.."' in string")end;_=_..P[T]end;Q=al+1 elseif am==34 then _=_..a8:sub(Q,al-1)return _,al+1 end;al=al+1 end;ac(a8,a0,"expected closing quote for string")end;local ao=function(a8,a0)local am=a7(a8,a0,p)local ah=a8:sub(a0,am-1)local A=tonumber(ah)if not A then ac(a8,a0,"invalid number '"..ah.."'")end;return A,am end;local ap=function(a8,a0)local am=a7(a8,a0,p)local aq=a8:sub(a0,am-1)if not m[aq]then ac(a8,a0,"invalid literal '"..aq.."'")end;return a6[aq],am end;local ar=function(a8,a0)local _={}local A=1;a0=a0+1;while 1 do local am;a0=a7(a8,a0,L,true)if a8:sub(a0,a0)=="]"then a0=a0+1;break end;am,a0=a4(a8,a0)_[A]=am;A=A+1;a0=a7(a8,a0,L,true)local as=a8:sub(a0,a0)a0=a0+1;if as=="]"then break end;if as~=","then ac(a8,a0,"expected ']' or ','")end end;return _,a0 end;local at=function(a8,a0)local _={}a0=a0+1;while 1 do local au,M;a0=a7(a8,a0,L,true)if a8:sub(a0,a0)=="}"then a0=a0+1;break end;if a8:sub(a0,a0)~='"'then ac(a8,a0,"expected string for key")end;au,a0=a4(a8,a0)a0=a7(a8,a0,L,true)if a8:sub(a0,a0)~=":"then ac(a8,a0,"expected ':' after key")end;a0=a7(a8,a0+1,L,true)M,a0=a4(a8,a0)_[au]=M;a0=a7(a8,a0,L,true)local as=a8:sub(a0,a0)a0=a0+1;if as=="}"then break end;if as~=","then ac(a8,a0,"expected '}' or ','")end end;return _,a0 end;local av={['"']=ak,["0"]=ao,["1"]=ao,["2"]=ao,["3"]=ao,["4"]=ao,["5"]=ao,["6"]=ao,["7"]=ao,["8"]=ao,["9"]=ao,["-"]=ao,["t"]=ap,["f"]=ap,["n"]=ap,["["]=ar,["{"]=at}a4=function(a8,a9)local as=a8:sub(a9,a9)local a2=av[as]if a2 then return a2(a8,a9)end;ac(a8,a9,"unexpected character '"..as.."'")end;local aw=function(a8)if type(a8)~="string"then error("expected argument of type string, got "..type(a8))end;local _,a9=a4(a8,a7(a8,1,L,true))a9=a7(a8,a9,L,true)if a9<=#a8 then ac(a8,a9,"trailing garbage")end;return _ end;
+local lEncode, lDecode, lDigest = a3, aw, Z;
 
-local success, _ = pcall(function() screenGui.Parent = CoreGui end)
-if not success then
-	screenGui.Parent = player:WaitForChild("PlayerGui")
-end
+-------------------------------------------------------------------------------
+--! CORE FUNCTIONS (REQUESTS & VERIFICATION)
+-------------------------------------------------------------------------------
 
--- ЗБІЛЬШЕНО РОЗМІР ВІКНА ДЛЯ ЗРУЧНОСТІ
-local mainFrame = Instance.new("Frame", screenGui)
-mainFrame.Size = UDim2.new(0, 400, 0, 240) 
-mainFrame.Position = UDim2.new(0.5, -200, 0.5, -120) 
-mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
-mainFrame.BorderSizePixel = 0
-mainFrame.Active = true
-mainFrame.Draggable = true 
+local useNonce = true -- Hidden from Config to avoid user confusion, but active for security
 
-local mainCorner = Instance.new("UICorner", mainFrame)
-mainCorner.CornerRadius = UDim.new(0, 5) 
-
-local mainStroke = Instance.new("UIStroke", mainFrame)
-mainStroke.Color = Color3.fromRGB(255, 170, 0)
-mainStroke.Thickness = 2 
-
--- ==========================================
--- ВЕРХНЯ ПАНЕЛЬ (TOPBAR)
--- ==========================================
-local topBar = Instance.new("Frame", mainFrame)
-topBar.Size = UDim2.new(1, 0, 0, 20) 
-topBar.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-topBar.BorderSizePixel = 0
-local topCorner = Instance.new("UICorner", topBar)
-topCorner.CornerRadius = UDim.new(0, 5)
-
-local topFix = Instance.new("Frame", topBar)
-topFix.Size = UDim2.new(1, 0, 0, 7)
-topFix.Position = UDim2.new(0, 0, 1, -7)
-topFix.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-topFix.BorderSizePixel = 0
-
-local title = Instance.new("TextLabel", topBar)
-title.Size = UDim2.new(0.6, 0, 1, 0)
-title.Position = UDim2.new(0.04, 0, 0, 0)
-title.Text = "HYPER DELTA HUB"
-title.Font = Enum.Font.GothamBold
-title.TextColor3 = Color3.fromRGB(255, 170, 0)
-title.TextScaled = true 
-title.TextXAlignment = Enum.TextXAlignment.Left
-title.BackgroundTransparency = 1
-
-local closeBtn = Instance.new("TextButton", topBar)
-closeBtn.Size = UDim2.new(0, 20, 0, 20)
-closeBtn.Position = UDim2.new(1, -20, 0, 0)
-closeBtn.Text = "×"
-closeBtn.Font = Enum.Font.GothamBold
-closeBtn.TextScaled = true
-closeBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
-closeBtn.BackgroundTransparency = 1
-closeBtn.ZIndex = 5
-
-local minBtn = Instance.new("TextButton", topBar)
-minBtn.Size = UDim2.new(0, 20, 0, 20)
-minBtn.Position = UDim2.new(1, -40, 0, 0)
-minBtn.Text = "-"
-minBtn.Font = Enum.Font.GothamBold
-minBtn.TextScaled = true
-minBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
-minBtn.BackgroundTransparency = 1
-minBtn.ZIndex = 5
-
-local minimized = false
-local contentContainer = Instance.new("Frame", mainFrame)
-contentContainer.Size = UDim2.new(1, 0, 1, -20)
-contentContainer.Position = UDim2.new(0, 0, 0, 20)
-contentContainer.BackgroundTransparency = 1
-
-minBtn.Activated:Connect(function()
-	minimized = not minimized
-	contentContainer.Visible = not minimized
-	mainFrame.Size = minimized and UDim2.new(0, 400, 0, 20) or UDim2.new(0, 400, 0, 240)
-end)
-
--- ==========================================
--- БОКОВЕ МЕНЮ ТА ВКЛАДКИ (ДВОКОЛОНКОВЕ ДЛЯ ЗРУЧНОСТІ)
--- ==========================================
-local sidebar = Instance.new("ScrollingFrame", contentContainer)
-sidebar.Size = UDim2.new(0, 140, 1, 0) -- РОЗШИРЕНО БОКОВЕ МЕНЮ
-sidebar.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
-sidebar.BorderSizePixel = 0
-sidebar.ScrollBarThickness = 2
-sidebar.ScrollBarImageColor3 = Color3.fromRGB(255, 170, 0)
-sidebar.CanvasSize = UDim2.new(0, 0, 0, 0)
-
--- ВИКОРИСТАННЯ GRID ДЛЯ 2 КОЛОНОК
-local sidebarList = Instance.new("UIGridLayout", sidebar)
-sidebarList.SortOrder = Enum.SortOrder.LayoutOrder
-sidebarList.CellSize = UDim2.new(0.5, -4, 0, 27)
-sidebarList.CellPadding = UDim2.new(0, 4, 0, 4)
-
-sidebarList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-	sidebar.CanvasSize = UDim2.new(0, 0, 0, sidebarList.AbsoluteContentSize.Y + 10)
-end)
-
-local framesContainer = Instance.new("Frame", contentContainer)
-framesContainer.Size = UDim2.new(1, -140, 1, 0)
-framesContainer.Position = UDim2.new(0, 140, 0, 0)
-framesContainer.BackgroundTransparency = 1
-
-local tabs = {}
-
-local function createTab(name, order)
-	local btn = Instance.new("TextButton", sidebar)
-	btn.Text = name
-	btn.Font = Enum.Font.GothamSemibold
-	btn.TextScaled = true 
-	btn.TextColor3 = Color3.fromRGB(200, 200, 200)
-	btn.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
-	btn.BorderSizePixel = 0
-	btn.LayoutOrder = order
-
-	local frame = Instance.new("Frame", framesContainer)
-	frame.Size = UDim2.new(1, 0, 1, 0)
-	frame.BackgroundTransparency = 1
-	frame.Visible = false
-	
-	tabs[name] = {Button = btn, Frame = frame}
-
-	btn.Activated:Connect(function()
-		for tName, tData in pairs(tabs) do
-			tData.Frame.Visible = (tName == name)
-			tData.Button.TextColor3 = (tName == name) and Color3.fromRGB(255, 170, 0) or Color3.fromRGB(200, 200, 200)
-			tData.Button.BackgroundColor3 = (tName == name) and Color3.fromRGB(40, 40, 45) or Color3.fromRGB(30, 30, 35)
-		end
-	end)
-	
-	return frame
+-- Safe request function for universal executor support
+local function safeRequest(options)
+    local req = request or http_request or syn_request or (http and http.request )
+    if not req then return nil, "HTTP requests not supported" end
+    local success, response = pcall(function() return req(options) end)
+    if success and response then return response else return nil, "Connection Error" end
 end
 
--- ==========================================
--- ДОПОМІЖНІ ФУНКЦІЇ ДЛЯ UI
--- ==========================================
-local function createButton(parent, text, pos, size, color, callback)
-	local btn = Instance.new("TextButton", parent)
-	btn.Size = size
-	btn.Position = pos
-	btn.Text = text
-	btn.Font = Enum.Font.GothamBold
-	btn.TextScaled = true 
-	btn.TextColor3 = Color3.new(1, 1, 1)
-	btn.BackgroundColor3 = color
-	local corner = Instance.new("UICorner", btn)
-	corner.CornerRadius = UDim.new(0, 3)
-	btn.Activated:Connect(callback)
-	return btn
+local fSetClipboard = setclipboard or toclipboard or function() end
+local fStringChar, fToString, fOsTime, fMathRandom, fMathFloor = string.char, tostring, os.time, math.random, math.floor
+local fGetHwid = gethwid or function() return game:GetService("RbxAnalyticsService"):GetClientId() end
+
+local cachedLink, cachedTime = "", 0
+local host = "https://api.platoboost.com"
+
+-- Check server connectivity
+local function checkConnectivity( )
+    local response = safeRequest({Url = host .. "/public/connectivity", Method = "GET"})
+    if not response or (response.StatusCode ~= 200 and response.StatusCode ~= 429) then
+        host = "https://api.platoboost.net"
+    end
+end
+checkConnectivity( )
+
+local function generateNonce()
+    local str = ""
+    for _ = 1, 16 do str = str .. fStringChar(fMathFloor(fMathRandom() * (122 - 97 + 1)) + 97) end
+    return str
 end
 
-local function createTextBox(parent, placeholder, text, pos, size)
-	local box = Instance.new("TextBox", parent)
-	box.Size = size
-	box.Position = pos
-	box.PlaceholderText = placeholder
-	box.Text = text
-	box.Font = Enum.Font.Gotham
-	box.TextScaled = true
-	box.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
-	box.TextColor3 = Color3.new(1, 1, 1)
-	local corner = Instance.new("UICorner", box)
-	corner.CornerRadius = UDim.new(0, 3)
-	return box
+-- Get player's key link
+local function cacheLink()
+    if cachedTime + (10*60) < fOsTime() then
+        local response, err = safeRequest({
+            Url = host .. "/public/start",
+            Method = "POST",
+            Body = lEncode({service = Config.ServiceId, identifier = lDigest(fGetHwid())}),
+            Headers = {["Content-Type"] = "application/json"}
+        })
+        if response and response.StatusCode == 200 then
+            local decoded = lDecode(response.Body)
+            if decoded.success then
+                cachedLink = decoded.data.url
+                cachedTime = fOsTime()
+                return true, cachedLink
+            end
+        end
+        return false, err or "Server Unreachable"
+    end
+    return true, cachedLink
 end
 
--- ==========================================
--- СТВОРЕННЯ ВКЛАДОК
--- ==========================================
-local tab1 = createTab("Light", 1)
-local tab2 = createTab("Jump", 2)
-local tab3 = createTab("TP WP", 3)
-local tab4 = createTab("Plrs", 4)
-local tab5 = createTab("Spec", 5) 
-local tab6 = createTab("TP For", 6)
-local tab7 = createTab("Games", 7)
-local tab8 = createTab("Speed", 8)
-local tab9 = createTab("J Power", 9)
-local tab10 = createTab("Fly", 10)
-local tab11 = createTab("Noclip", 11)
-local tab12 = createTab("TP Time", 12)
-
-tabs["Light"].Button.TextColor3 = Color3.fromRGB(255, 170, 0)
-tabs["Light"].Frame.Visible = true
-
--- ВМІСТ ВКЛАДОК ЗАЛИШАЄТЬСЯ ТАКИМ САМИМ КРІМ ВКЛАДКИ 10 (FLY)
-
--- ==========================================
--- TAB 1: LIGHTING 
--- ==========================================
-local originalAmbient = Lighting.Ambient
-local originalOutdoorAmbient = Lighting.OutdoorAmbient
-local originalFogEnd = Lighting.FogEnd
-
-local lightFolder = rootPart:FindFirstChild("UltraZoneLights") or Instance.new("Folder")
-lightFolder.Name = "UltraZoneLights"
-lightFolder.Parent = rootPart
-lightFolder:ClearAllChildren()
-
-for i = 1, 6 do
-	local light = Instance.new("PointLight")
-	light.Range = 60
-	light.Brightness = 28 * i
-	light.Shadows = false
-	light.Enabled = false
-	light.Parent = lightFolder
+-- Verify key on input
+local function redeemKey(key)
+    local nonce = generateNonce()
+    local body = {identifier = lDigest(fGetHwid()), key = key}
+    if useNonce then body.nonce = nonce end
+    
+    local response, err = safeRequest({
+        Url = host .. "/public/redeem/" .. fToString(Config.ServiceId),
+        Method = "POST",
+        Body = lEncode(body),
+        Headers = {["Content-Type"] = "application/json"}
+    })
+    
+    if response and response.StatusCode == 200 then
+        local decoded = lDecode(response.Body)
+        if decoded.success and decoded.data.valid then
+            if useNonce then
+                if decoded.data.hash == lDigest("true" .. "-" .. nonce .. "-" .. Config.PlatoSecret) then 
+                    if writefile then writefile(Config.KeyFileName, key) end
+                    return true, "Success" 
+                end
+                return false, "Integrity Check Failed"
+            end
+            if writefile then writefile(Config.KeyFileName, key) end
+            return true, "Success"
+        end
+        return false, decoded.message or "Invalid Key"
+    end
+    return false, err or "Server Error"
 end
 
-local function toggleLight(state)
-	for _, light in ipairs(lightFolder:GetChildren()) do
-		if light:IsA("PointLight") then light.Enabled = state end
-	end
-	if state then
-		Lighting.Ambient = Color3.fromRGB(255, 255, 255)
-		Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
-		Lighting.FogEnd = 999999
-	else
-		Lighting.Ambient = originalAmbient
-		Lighting.OutdoorAmbient = originalOutdoorAmbient
-		Lighting.FogEnd = originalFogEnd
-	end
+-------------------------------------------------------------------------------
+--! GUI & MAIN SCRIPT EXECUTION
+-------------------------------------------------------------------------------
+
+local function StartMainScript()
+    local player = game:GetService("Players").LocalPlayer
+    local pGui = player:WaitForChild("PlayerGui")
+    
+    -- Destroy old GUI if it exists
+    if pGui:FindFirstChild(Config.OldGuiName) then 
+        pGui[Config.OldGuiName]:Destroy() 
+        task.wait(0.1)
+    end
+    
+    -- Set secret global variable to bypass main script protection
+    _G[Config.Secret] = true 
+    
+    -- Execute main script
+    loadstring(game:HttpGet(Config.MainScriptURL))()
 end
 
-createButton(tab1, "ON", UDim2.new(0.1, 0, 0.38, 0), UDim2.new(0.35, 0, 0.24, 0), Color3.fromRGB(200, 120, 0), function() toggleLight(true) end)
-createButton(tab1, "OFF", UDim2.new(0.55, 0, 0.38, 0), UDim2.new(0.35, 0, 0.24, 0), Color3.fromRGB(150, 30, 40), function() toggleLight(false) end)
+local function CreateGUI()
+    local player = game:GetService("Players").LocalPlayer
+    local coreGui = game:GetService("CoreGui")
+    local targetParent = pcall(function() return coreGui end) and coreGui or player:WaitForChild("PlayerGui")
+    
+    if targetParent:FindFirstChild("OYB_KeySystem") then targetParent.OYB_KeySystem:Destroy() end
 
--- ==========================================
--- TAB 2: INF JUMP 
--- ==========================================
-local infJumpLabel = Instance.new("TextLabel", tab2)
-infJumpLabel.Size = UDim2.new(1, 0, 0.22, 0)
-infJumpLabel.Position = UDim2.new(0, 0, 0.1, 0)
-infJumpLabel.Text = "Inf jump"
-infJumpLabel.Font = Enum.Font.GothamBold
-infJumpLabel.TextScaled = true
-infJumpLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-infJumpLabel.BackgroundTransparency = 1
+    local ScreenGui = Instance.new("ScreenGui", targetParent)
+    ScreenGui.Name = "OYB_KeySystem"
+    ScreenGui.ResetOnSpawn = false
 
-local infJumpState = false
-local infJumpConnection = nil
-local infJumpBtn = createButton(tab2, "ON", UDim2.new(0.3, 0, 0.38, 0), UDim2.new(0.4, 0, 0.28, 0), Color3.fromRGB(200, 50, 50), function() end)
+    local MainFrame = Instance.new("Frame", ScreenGui)
+    MainFrame.Size = UDim2.new(0, 340, 0, 420)
+    MainFrame.Position = UDim2.new(0.5, -170, 0.5, -210)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+    MainFrame.Active = true;
+    MainFrame.Draggable = true
+    Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 15)
+    
+    local mainStroke = Instance.new("UIStroke", MainFrame)
+    mainStroke.Thickness = 2;
+    mainStroke.Color = Color3.fromRGB(40, 40, 40)
 
-infJumpBtn.Activated:Connect(function()
-	infJumpState = not infJumpState
-	if infJumpState then
-		infJumpBtn.Text = "OFF"
-		infJumpBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
-		infJumpConnection = UserInputService.JumpRequest:Connect(function()
-			if player.Character and player.Character:FindFirstChildOfClass("Humanoid") then
-				player.Character:FindFirstChildOfClass("Humanoid"):ChangeState(Enum.HumanoidStateType.Jumping)
-			end
-		end)
-	else
-		infJumpBtn.Text = "ON"
-		infJumpBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
-		if infJumpConnection then infJumpConnection:Disconnect() infJumpConnection = nil end
-	end
-end)
+    -- Close Button
+    local CloseBtn = Instance.new("TextButton", MainFrame)
+    CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+    CloseBtn.Position = UDim2.new(1, -35, 0, 10)
+    CloseBtn.BackgroundTransparency = 1
+    CloseBtn.Text = "X"
+    CloseBtn.TextColor3 = Color3.fromRGB(255, 50, 50)
+    CloseBtn.Font = Enum.Font.GothamBold
+    CloseBtn.TextSize = 18
+    CloseBtn.ZIndex = 10
+    CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
 
--- ==========================================
--- TAB 3: WAYPOINTS (TELEPORT)
--- ==========================================
-local wpNameInput = createTextBox(tab3, "Name", "", UDim2.new(0.05, 0, 0.05, 0), UDim2.new(0.6, 0, 0.16, 0))
-local wpSaveBtn = createButton(tab3, "Save", UDim2.new(0.7, 0, 0.05, 0), UDim2.new(0.25, 0, 0.16, 0), Color3.fromRGB(50, 150, 200), function() end)
+    local Title = Instance.new("TextLabel", MainFrame)
+    Title.Size = UDim2.new(1, 0, 0, 50)
+    Title.Text = Config.HubName
+    Title.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    Title.TextColor3 = Color3.fromRGB(0, 170, 255)
+    Title.Font = Enum.Font.GothamBold;
+    Title.TextSize = 16
+    Instance.new("UICorner", Title).CornerRadius = UDim.new(0, 15)
 
-local wpScroll = Instance.new("ScrollingFrame", tab3)
-wpScroll.Size = UDim2.new(0.9, 0, 0.5, 0)
-wpScroll.Position = UDim2.new(0.05, 0, 0.26, 0)
-wpScroll.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-wpScroll.ScrollBarThickness = 3 
-local wpListLayout = Instance.new("UIListLayout", wpScroll)
-wpListLayout.Padding = UDim.new(0, 3)
+    local PromoText = Instance.new("TextLabel", MainFrame)
+    PromoText.Size = UDim2.new(0.9, 0, 0, 50)
+    PromoText.Position = UDim2.new(0.05, 0, 0, 50)
+    PromoText.BackgroundTransparency = 1
+    PromoText.Text = Config.HubDescription
+    PromoText.TextColor3 = Color3.fromRGB(0, 170, 255)
+    PromoText.Font = Enum.Font.GothamBold;
+    PromoText.TextSize = 14
+    PromoText.TextWrapped = true
 
-local wpTeleportBtn = createButton(tab3, "Teleport", UDim2.new(0.05, 0, 0.8, 0), UDim2.new(0.9, 0, 0.16, 0), Color3.fromRGB(200, 120, 0), function() end)
+    -- Rainbow Stroke Function
+    local function AddRainbowStroke(parent)
+        local stroke = Instance.new("UIStroke", parent)
+        stroke.Thickness = 2
+        stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        task.spawn(function()
+            while task.wait() do
+                local hue = tick() % 5 / 5
+                stroke.Color = Color3.fromHSV(hue, 1, 1)
+            end
+        end)
+    end
 
-local savedWaypoints = {}
-local selectedWaypoint = nil
-local wpUIElements = {}
+    -- Dynamic Positioning for elements
+    local currentYOffset = 105
 
-local confirmFrame = Instance.new("Frame", tab3)
-confirmFrame.Size = UDim2.new(0.8, 0, 0.6, 0)
-confirmFrame.Position = UDim2.new(0.1, 0, 0.2, 0)
-confirmFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
-confirmFrame.Visible = false
-confirmFrame.ZIndex = 10
-local confirmLabel = Instance.new("TextLabel", confirmFrame)
-confirmLabel.Size = UDim2.new(1, 0, 0.4, 0)
-confirmLabel.Text = "Are you sure?"
-confirmLabel.Font = Enum.Font.GothamBold
-confirmLabel.TextColor3 = Color3.new(1,1,1)
-confirmLabel.TextScaled = true
-confirmLabel.BackgroundTransparency = 1
-confirmLabel.ZIndex = 10
+    -- Discord Button
+    if Config.ShowDiscord then
+        local DiscordBtn = Instance.new("TextButton", MainFrame)
+        DiscordBtn.Size = UDim2.new(0.85, 0, 0, 35)
+        DiscordBtn.Position = UDim2.new(0.075, 0, 0, currentYOffset)
+        DiscordBtn.Text = "      JOIN DISCORD"
+        DiscordBtn.Font = "GothamBold";
+        DiscordBtn.TextSize = 14
+        DiscordBtn.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+        DiscordBtn.TextColor3 = Color3.new(1, 1, 1)
+        Instance.new("UICorner", DiscordBtn)
+        AddRainbowStroke(DiscordBtn)
 
-local confirmTarget = nil
-local btnYes = createButton(confirmFrame, "Yes", UDim2.new(0.1, 0, 0.55, 0), UDim2.new(0.35, 0, 0.3, 0), Color3.fromRGB(50, 200, 50), function()
-	if confirmTarget and wpUIElements[confirmTarget] then
-		wpUIElements[confirmTarget]:Destroy()
-		savedWaypoints[confirmTarget] = nil
-		if selectedWaypoint == confirmTarget then selectedWaypoint = nil end
-	end
-	confirmFrame.Visible = false
-end)
-btnYes.ZIndex = 10
+        local DiscordIcon = Instance.new("ImageLabel", DiscordBtn)
+        DiscordIcon.Size = UDim2.new(0, 20, 0, 20)
+        DiscordIcon.Position = UDim2.new(0.1, 0, 0.5, -10)
+        DiscordIcon.BackgroundTransparency = 1
+        DiscordIcon.Image = "rbxassetid://18505728201"
+        
+        DiscordBtn.MouseButton1Click:Connect(function()
+            fSetClipboard(Config.DiscordURL)
+            local Status = MainFrame:FindFirstChild("StatusLabel")
+            if Status then 
+                Status.Text = "Discord Link Copied!"
+                Status.TextColor3 = Color3.fromRGB(88, 101, 242)
+            end
+            -- Auto-extract invite code from config URL
+            local inviteCode = string.match(Config.DiscordURL, "discord%.gg/([%w-]+)")
+            if syn and syn.request and inviteCode then
+                syn.request({Url = "http://localhost:1111/discord?invite=" .. inviteCode, Method = "GET"})
+            end
+        end)
+        
+        currentYOffset = currentYOffset + 45
+    end
 
-local btnNo = createButton(confirmFrame, "No", UDim2.new(0.55, 0, 0.55, 0), UDim2.new(0.35, 0, 0.3, 0), Color3.fromRGB(200, 50, 50), function() confirmFrame.Visible = false end)
-btnNo.ZIndex = 10
+    -- Instagram Button
+    if Config.ShowInstagram then
+        local InstaBtn = Instance.new("TextButton", MainFrame)
+        InstaBtn.Size = UDim2.new(0.85, 0, 0, 35)
+        InstaBtn.Position = UDim2.new(0.075, 0, 0, currentYOffset)
+        InstaBtn.Text = "      FOLLOW INSTAGRAM"
+        InstaBtn.Font = "GothamBold";
+        InstaBtn.TextSize = 14
+        InstaBtn.BackgroundColor3 = Color3.fromRGB(225, 48, 108)
+        InstaBtn.TextColor3 = Color3.new(1, 1, 1)
+        Instance.new("UICorner", InstaBtn)
+        AddRainbowStroke(InstaBtn)
 
-local function refreshWaypointSelection()
-	for name, item in pairs(wpUIElements) do
-		item.BackgroundColor3 = (name == selectedWaypoint) and Color3.fromRGB(60, 60, 70) or Color3.fromRGB(35, 35, 40)
-	end
+        local InstaIcon = Instance.new("ImageLabel", InstaBtn)
+        InstaIcon.Size = UDim2.new(0, 20, 0, 20)
+        InstaIcon.Position = UDim2.new(0.1, 0, 0.5, -10)
+        InstaIcon.BackgroundTransparency = 1
+        InstaIcon.Image = "rbxassetid://18355586382"
+        
+        InstaBtn.MouseButton1Click:Connect(function()
+            fSetClipboard(Config.InstagramURL)
+            local Status = MainFrame:FindFirstChild("StatusLabel")
+            if Status then 
+                Status.Text = "Instagram Link Copied!"
+                Status.TextColor3 = Color3.fromRGB(225, 48, 108)
+            end
+        end)
+        
+        currentYOffset = currentYOffset + 45
+    end
+
+    -- YouTube Button
+    if Config.ShowYoutube then
+        local YTBtn = Instance.new("TextButton", MainFrame)
+        YTBtn.Size = UDim2.new(0.85, 0, 0, 35)
+        YTBtn.Position = UDim2.new(0.075, 0, 0, currentYOffset)
+        YTBtn.Text = "      SUBSCRIBE YOUTUBE"
+        YTBtn.Font = "GothamBold";
+        YTBtn.TextSize = 14
+        YTBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+        YTBtn.TextColor3 = Color3.new(1, 1, 1)
+        Instance.new("UICorner", YTBtn)
+        AddRainbowStroke(YTBtn)
+
+        local YTIcon = Instance.new("ImageLabel", YTBtn)
+        YTIcon.Size = UDim2.new(0, 20, 0, 20)
+        YTIcon.Position = UDim2.new(0.1, 0, 0.5, -10)
+        YTIcon.BackgroundTransparency = 1
+        YTIcon.Image = "rbxassetid://82532989017804"
+        
+        YTBtn.MouseButton1Click:Connect(function()
+            fSetClipboard(Config.YoutubeURL)
+            local Status = MainFrame:FindFirstChild("StatusLabel")
+            if Status then
+                Status.Text = "YouTube Link Copied!"
+                Status.TextColor3 = Color3.fromRGB(255, 0, 0)
+            end
+        end)
+        
+        currentYOffset = currentYOffset + 45
+    end
+
+    -- Key Input Box
+    local KeyInput = Instance.new("TextBox", MainFrame)
+    KeyInput.Size = UDim2.new(0.85, 0, 0, 40)
+    KeyInput.Position = UDim2.new(0.075, 0, 0, currentYOffset + 15)
+    KeyInput.PlaceholderText = "Enter Key..."
+    KeyInput.Text = ""
+    KeyInput.Font = Enum.Font.GothamSemibold;
+    KeyInput.TextSize = 14
+    KeyInput.BackgroundColor3 = Color3.fromRGB(25, 25, 25);
+    KeyInput.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", KeyInput)
+
+    local VerifyBtn = Instance.new("TextButton", MainFrame)
+    VerifyBtn.Size = UDim2.new(0.4, 0, 0, 40)
+    VerifyBtn.Position = UDim2.new(0.075, 0, 0, currentYOffset + 65)
+    VerifyBtn.Text = "VERIFY"
+    VerifyBtn.Font = "GothamBold";
+    VerifyBtn.TextSize = 14
+    VerifyBtn.BackgroundColor3 = Color3.fromRGB(0, 120, 255);
+    VerifyBtn.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", VerifyBtn)
+
+    local GetKeyBtn = Instance.new("TextButton", MainFrame)
+    GetKeyBtn.Size = UDim2.new(0.4, 0, 0, 40)
+    GetKeyBtn.Position = UDim2.new(0.525, 0, 0, currentYOffset + 65)
+    GetKeyBtn.Text = "GET KEY"
+    GetKeyBtn.Font = "GothamBold";
+    GetKeyBtn.TextSize = 14
+    GetKeyBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35);
+    GetKeyBtn.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", GetKeyBtn)
+
+    local Status = Instance.new("TextLabel", MainFrame)
+    Status.Name = "StatusLabel"
+    Status.Size = UDim2.new(1, 0, 0, 30)
+    Status.Position = UDim2.new(0, 0, 0, currentYOffset + 115)
+    Status.BackgroundTransparency = 1
+    Status.Text = "Waiting for input..."
+    Status.TextColor3 = Color3.fromRGB(150, 150, 150)
+    Status.Font = Enum.Font.Gotham;
+    Status.TextSize = 12
+    
+    -- Dynamically adjust main frame height based on active elements
+    MainFrame.Size = UDim2.new(0, 340, 0, currentYOffset + 160)
+
+    -- Logic
+    VerifyBtn.MouseButton1Click:Connect(function()
+        local key = KeyInput.Text
+        if key == "" then Status.Text = "Enter a key!"; return end
+        Status.Text = "Verifying..."
+        local success, msg = redeemKey(key)
+        if success then
+            Status.Text = "Success! Loading..."
+            Status.TextColor3 = Color3.fromRGB(0, 255, 100)
+            task.wait(0.5)
+            ScreenGui:Destroy()
+            StartMainScript()
+        else
+            Status.Text = msg
+            Status.TextColor3 = Color3.fromRGB(255, 50, 50)
+        end
+    end)
+
+    GetKeyBtn.MouseButton1Click:Connect(function()
+        Status.Text = "Getting Link..."
+        local success, link = cacheLink()
+        if success then
+            fSetClipboard(link)
+            Status.Text = "Link Copied!"
+            Status.TextColor3 = Color3.fromRGB(0, 170, 255)
+        else
+            Status.Text = "Error: " .. tostring(link)
+        end
+    end)
+
+    -- Auto Check Saved Key
+    if isfile and isfile(Config.KeyFileName) then
+        local savedKey = readfile(Config.KeyFileName)
+        if savedKey ~= "" then
+            Status.Text = "Found saved key, verifying..."
+            task.spawn(function()
+                local success, msg = redeemKey(savedKey)
+                if success then
+                    Status.Text = "Auto-login success!"
+                    Status.TextColor3 = Color3.fromRGB(0, 255, 100)
+                    task.wait(0.5)
+                    ScreenGui:Destroy()
+                    StartMainScript()
+                else
+                    Status.Text = "Saved key expired or invalid."
+                    Status.TextColor3 = Color3.fromRGB(255, 150, 0)
+                end
+            end)
+        end
+    end
 end
 
-wpSaveBtn.Activated:Connect(function()
-	local name = wpNameInput.Text
-	if name ~= "" and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
-		if savedWaypoints[name] then return end
-		savedWaypoints[name] = player.Character.HumanoidRootPart.CFrame
-		
-		local item = Instance.new("TextButton", wpScroll)
-		item.Size = UDim2.new(1, -8, 0, 24) 
-		item.Text = " " .. name
-		item.TextXAlignment = Enum.TextXAlignment.Left
-		item.Font = Enum.Font.Gotham
-		item.TextScaled = true
-		item.TextColor3 = Color3.new(1, 1, 1)
-		item.BackgroundColor3 = Color3.fromRGB(35, 35, 40)
-		
-		local delBtn = Instance.new("TextButton", item)
-		delBtn.Size = UDim2.new(0, 24, 1, 0)
-		delBtn.Position = UDim2.new(1, -24, 0, 0)
-		delBtn.Text = "×"
-		delBtn.Font = Enum.Font.GothamBold
-		delBtn.TextScaled = true
-		delBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
-		delBtn.BackgroundTransparency = 1
-		
-		wpUIElements[name] = item
-		wpScroll.CanvasSize = UDim2.new(0, 0, 0, wpListLayout.AbsoluteContentSize.Y)
-		
-		item.Activated:Connect(function() selectedWaypoint = name refreshWaypointSelection() end)
-		delBtn.Activated:Connect(function() confirmTarget = name confirmFrame.Visible = true end)
-		wpNameInput.Text = ""
-	end
-end)
+-- Check if main script GUI is already open
+local player = game:GetService("Players").LocalPlayer
+local pGui = player:WaitForChild("PlayerGui")
 
-wpTeleportBtn.Activated:Connect(function()
-	if selectedWaypoint and savedWaypoints[selectedWaypoint] and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
-		player.Character.HumanoidRootPart.CFrame = savedWaypoints[selectedWaypoint]
-	end
-end)
-
--- ==========================================
--- TAB 4 (PLAYERS) & TAB 5 (SPECTATE)
--- ==========================================
-local plrScroll = Instance.new("ScrollingFrame", tab4)
-plrScroll.Size = UDim2.new(0.9, 0, 0.48, 0)
-plrScroll.Position = UDim2.new(0.05, 0, 0.05, 0)
-plrScroll.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-plrScroll.ScrollBarThickness = 3
-local plrListLayout = Instance.new("UIListLayout", plrScroll)
-plrListLayout.Padding = UDim.new(0, 3)
-
-local specScroll = Instance.new("ScrollingFrame", tab5)
-specScroll.Size = UDim2.new(0.9, 0, 0.65, 0)
-specScroll.Position = UDim2.new(0.05, 0, 0.05, 0)
-specScroll.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-specScroll.ScrollBarThickness = 3
-local specListLayout = Instance.new("UIListLayout", specScroll)
-specListLayout.Padding = UDim.new(0, 3)
-
-local selectedTpPlayer = nil
-local selectedSpecPlayer = nil
-local tpUIElements = {}
-local specUIElements = {}
-
-local function refreshTpSelection()
-	for name, item in pairs(tpUIElements) do
-		item.BackgroundColor3 = (name == selectedTpPlayer) and Color3.fromRGB(60, 60, 70) or Color3.fromRGB(35, 35, 40)
-	end
+if pGui:FindFirstChild(Config.MainGuiName) then
+    StartMainScript() -- Run if main script is already active
+    return
 end
 
-local function refreshSpecSelection()
-	for name, item in pairs(specUIElements) do
-		item.BackgroundColor3 = (name == selectedSpecPlayer) and Color3.fromRGB(60, 60, 70) or Color3.fromRGB(35, 35, 40)
-	end
-end
-
-local function updatePlayerLists()
-	for _, child in ipairs(plrScroll:GetChildren()) do if child:IsA("TextButton") then child:Destroy() end end
-	for _, child in ipairs(specScroll:GetChildren()) do if child:IsA("TextButton") then child:Destroy() end end
-	
-	tpUIElements = {}
-	specUIElements = {}
-	
-	for _, p in ipairs(Players:GetPlayers()) do
-		if p ~= player then
-			local tpItem = Instance.new("TextButton", plrScroll)
-			tpItem.Size = UDim2.new(1, -8, 0, 24)
-			tpItem.Text = " " .. p.Name
-			tpItem.TextXAlignment = Enum.TextXAlignment.Left
-			tpItem.Font = Enum.Font.Gotham
-			tpItem.TextScaled = true
-			tpItem.TextColor3 = Color3.new(1, 1, 1)
-			tpItem.BackgroundColor3 = Color3.fromRGB(35, 35, 40)
-			tpUIElements[p.Name] = tpItem
-			tpItem.Activated:Connect(function() selectedTpPlayer = p.Name refreshTpSelection() end)
-			
-			local specItem = Instance.new("TextButton", specScroll)
-			specItem.Size = UDim2.new(1, -8, 0, 24)
-			specItem.Text = " " .. p.Name
-			specItem.TextXAlignment = Enum.TextXAlignment.Left
-			specItem.Font = Enum.Font.Gotham
-			specItem.TextScaled = true
-			specItem.TextColor3 = Color3.new(1, 1, 1)
-			specItem.BackgroundColor3 = Color3.fromRGB(35, 35, 40)
-			specUIElements[p.Name] = specItem
-			specItem.Activated:Connect(function() selectedSpecPlayer = p.Name refreshSpecSelection() end)
-		end
-	end
-	plrScroll.CanvasSize = UDim2.new(0, 0, 0, plrListLayout.AbsoluteContentSize.Y)
-	specScroll.CanvasSize = UDim2.new(0, 0, 0, specListLayout.AbsoluteContentSize.Y)
-end
-
-Players.PlayerAdded:Connect(updatePlayerLists)
-Players.PlayerRemoving:Connect(updatePlayerLists)
-updatePlayerLists()
-
-local tpBehindBtn, tpFarBehindBtn, tpAboveBtn, tpUnderBtn, focusHeadBtn
-local activeTeleport = nil
-local teleportConnection = nil
-local isFocusingHead = false
-local focusHeadConnection = nil
-
-local function stopFocusingHead()
-	isFocusingHead = false
-	if focusHeadBtn then focusHeadBtn.Text = "Focus Head" focusHeadBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 80) end
-	if focusHeadConnection then focusHeadConnection:Disconnect() focusHeadConnection = nil end
-	workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
-	if player.Character and player.Character:FindFirstChildOfClass("Humanoid") then
-		workspace.CurrentCamera.CameraSubject = player.Character:FindFirstChildOfClass("Humanoid")
-	end
-end
-
-local function stopTeleporting()
-	if teleportConnection then teleportConnection:Disconnect() teleportConnection = nil end
-	activeTeleport = nil
-	if tpBehindBtn then tpBehindBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 80) end
-	if tpFarBehindBtn then tpFarBehindBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 80) end
-	if tpAboveBtn then tpAboveBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 80) end
-	if tpUnderBtn then tpUnderBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 80) end
-end
-
-local function startTeleporting(mode, btn)
-	stopTeleporting() 
-	activeTeleport = mode
-	btn.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
-
-	teleportConnection = RunService.Heartbeat:Connect(function()
-		local target = Players:FindFirstChild(selectedTpPlayer or "")
-		if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
-			local targetCFrame = target.Character.HumanoidRootPart.CFrame
-			if mode == "Behind" then player.Character.HumanoidRootPart.CFrame = targetCFrame * CFrame.new(0, 0, 2.5)
-			elseif mode == "FarBehind" then player.Character.HumanoidRootPart.CFrame = targetCFrame * CFrame.new(0, 0, 15)
-			elseif mode == "Above" then player.Character.HumanoidRootPart.CFrame = targetCFrame * CFrame.new(0, 10, 0)
-			elseif mode == "Under" then
-				player.Character.HumanoidRootPart.CFrame = targetCFrame * CFrame.new(0, -3.5, 0)
-				for _, part in ipairs(player.Character:GetChildren()) do
-					if part:IsA("BasePart") then part.CanCollide = true end
-				end
-			end
-		end
-	end)
-end
-
-tpBehindBtn = createButton(tab4, "Behind", UDim2.new(0.05, 0, 0.56, 0), UDim2.new(0.42, 0, 0.13, 0), Color3.fromRGB(70, 70, 80), function() if activeTeleport == "Behind" then stopTeleporting() else startTeleporting("Behind", tpBehindBtn) end end)
-tpFarBehindBtn = createButton(tab4, "Far Away", UDim2.new(0.53, 0, 0.56, 0), UDim2.new(0.42, 0, 0.13, 0), Color3.fromRGB(70, 70, 80), function() if activeTeleport == "FarBehind" then stopTeleporting() else startTeleporting("FarBehind", tpFarBehindBtn) end end)
-tpAboveBtn = createButton(tab4, "Above", UDim2.new(0.05, 0, 0.71, 0), UDim2.new(0.42, 0, 0.13, 0), Color3.fromRGB(70, 70, 80), function() if activeTeleport == "Above" then stopTeleporting() else startTeleporting("Above", tpAboveBtn) end end)
-tpUnderBtn = createButton(tab4, "Under", UDim2.new(0.53, 0, 0.71, 0), UDim2.new(0.42, 0, 0.13, 0), Color3.fromRGB(70, 70, 80), function() if activeTeleport == "Under" then stopTeleporting() else startTeleporting("Under", tpUnderBtn) end end)
-
-focusHeadBtn = createButton(tab4, "Focus", UDim2.new(0.05, 0, 0.86, 0), UDim2.new(0.9, 0, 0.13, 0), Color3.fromRGB(70, 70, 80), function()
-	if isFocusingHead then stopFocusingHead() else
-		local target = Players:FindFirstChild(selectedTpPlayer or "")
-		if target then
-			isFocusingHead = true focusHeadBtn.Text = "Stop" focusHeadBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 50) 
-			focusHeadConnection = RunService.RenderStepped:Connect(function()
-				local t = Players:FindFirstChild(selectedTpPlayer or "")
-				local localHead = player.Character and player.Character:FindFirstChild("Head")
-				if t and t.Character and t.Character:FindFirstChild("Head") and localHead then
-					workspace.CurrentCamera.CameraType = Enum.CameraType.Scriptable
-					workspace.CurrentCamera.CFrame = CFrame.lookAt(localHead.Position, t.Character.Head.Position)
-				else
-					workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
-					if player.Character and player.Character:FindFirstChildOfClass("Humanoid") then workspace.CurrentCamera.CameraSubject = player.Character:FindFirstChildOfClass("Humanoid") end
-				end
-			end)
-		end
-	end
-end)
-
--- ==========================================
--- TAB 5: SPECTATE
--- ==========================================
-local spectateBtn = createButton(tab5, "Spectate", UDim2.new(0.05, 0, 0.74, 0), UDim2.new(0.9, 0, 0.22, 0), Color3.fromRGB(150, 100, 200), function() end)
-local isSpectating = false
-local spectateConnection = nil
-
-local function stopSpectating()
-	isSpectating = false spectateBtn.Text = "Spectate" spectateBtn.BackgroundColor3 = Color3.fromRGB(150, 100, 200)
-	if spectateConnection then spectateConnection:Disconnect() spectateConnection = nil end
-	workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
-	if player.Character and player.Character:FindFirstChildOfClass("Humanoid") then workspace.CurrentCamera.CameraSubject = player.Character:FindFirstChildOfClass("Humanoid") end
-end
-
-spectateBtn.Activated:Connect(function()
-	if isSpectating then stopSpectating() else
-		local target = Players:FindFirstChild(selectedSpecPlayer or "")
-		if target then
-			isSpectating = true spectateBtn.Text = "Stop Spectating" spectateBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50) 
-			spectateConnection = RunService.Heartbeat:Connect(function()
-				local t = Players:FindFirstChild(selectedSpecPlayer or "")
-				if t and t.Character then
-					local humanoid = t.Character:FindFirstChildOfClass("Humanoid")
-					if humanoid then
-						workspace.CurrentCamera.CameraType = Enum.CameraType.Custom
-						if workspace.CurrentCamera.CameraSubject ~= humanoid then workspace.CurrentCamera.CameraSubject = humanoid end
-					end
-				else stopSpectating() end
-			end)
-		end
-	end
-end)
-
--- ==========================================
--- TAB 6: TP FORWARD
--- ==========================================
-local tpForLabel = Instance.new("TextLabel", tab6)
-tpForLabel.Size = UDim2.new(0.9, 0, 0.22, 0)
-tpForLabel.Position = UDim2.new(0.05, 0, 0.08, 0)
-tpForLabel.Text = "Teleport Forward"
-tpForLabel.Font = Enum.Font.GothamBold
-tpForLabel.TextScaled = true
-tpForLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-tpForLabel.BackgroundTransparency = 1
-
-local studsInput = createTextBox(tab6, "Enter studs...", "", UDim2.new(0.05, 0, 0.35, 0), UDim2.new(0.9, 0, 0.22, 0))
-
-createButton(tab6, "Teleport", UDim2.new(0.05, 0, 0.68, 0), UDim2.new(0.9, 0, 0.24, 0), Color3.fromRGB(200, 120, 0), function()
-	local studs = tonumber(studsInput.Text)
-	if studs and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
-		local hrp = player.Character.HumanoidRootPart
-		hrp.CFrame = hrp.CFrame * CFrame.new(0, 0, -studs)
-	end
-end)
-
--- ==========================================
--- TAB 7: GAMES & AUTOSHOT RIVALS
--- ==========================================
-local gamesScroll = Instance.new("ScrollingFrame", tab7)
-gamesScroll.Size = UDim2.new(0.94, 0, 0.9, 0)
-gamesScroll.Position = UDim2.new(0.03, 0, 0.05, 0)
-gamesScroll.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
-gamesScroll.BackgroundTransparency = 1
-gamesScroll.ScrollBarThickness = 3
-local gamesListLayout = Instance.new("UIListLayout", gamesScroll)
-gamesListLayout.Padding = UDim.new(0, 4)
-gamesListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-
-local autoshotBtn = Instance.new("TextButton", gamesScroll)
-autoshotBtn.Size = UDim2.new(1, -6, 0, 36) 
-autoshotBtn.Text = "Autoshot Rivals: OFF"
-autoshotBtn.Font = Enum.Font.GothamBold
-autoshotBtn.TextScaled = true
-autoshotBtn.TextColor3 = Color3.new(1, 1, 1)
-autoshotBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
-autoshotBtn.LayoutOrder = 1
-local autoCorner = Instance.new("UICorner", autoshotBtn)
-autoCorner.CornerRadius = UDim.new(0, 4)
-
-for i = 1, 4 do
-	local extraBtn = Instance.new("TextButton", gamesScroll)
-	extraBtn.Size = UDim2.new(1, -6, 0, 26)
-	extraBtn.Text = "Game Mod " .. i .. " (Soon)"
-	extraBtn.Font = Enum.Font.Gotham
-	extraBtn.TextScaled = true
-	extraBtn.TextColor3 = Color3.fromRGB(160, 160, 160)
-	extraBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
-	extraBtn.LayoutOrder = i + 1
-	local exCorner = Instance.new("UICorner", extraBtn)
-	exCorner.CornerRadius = UDim.new(0, 3)
-end
-
-local autoshotState = false
-local autoshotConnection = nil
-
-local function stopAutoshot()
-	autoshotState = false autoshotBtn.Text = "Autoshot Rivals: OFF" autoshotBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
-	if autoshotConnection then autoshotConnection:Disconnect() autoshotConnection = nil end
-end
-
-autoshotBtn.Activated:Connect(function()
-	autoshotState = not autoshotState
-	if autoshotState then
-		autoshotBtn.Text = "Autoshot Rivals: ON" autoshotBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
-		autoshotConnection = RunService.RenderStepped:Connect(function()
-			local cam = workspace.CurrentCamera if not cam then return end
-			local viewportCenter = cam.ViewportSize / 2
-			local ray = cam:ViewportPointToRay(viewportCenter.X, viewportCenter.Y)
-			local raycastParams = RaycastParams.new()
-			raycastParams.FilterDescendantsInstances = {player.Character or character, cam}
-			raycastParams.FilterType = Enum.RaycastFilterType.Exclude
-			
-			local result = workspace:Raycast(ray.Origin, ray.Direction * 1000, raycastParams)
-			if result and result.Instance then
-				local hitObj = result.Instance local model = hitObj:FindFirstAncestorOfClass("Model")
-				if model and model:FindFirstChildOfClass("Humanoid") and model:FindFirstChild("Head") then
-					local targetPlr = Players:GetPlayerFromCharacter(model)
-					if targetPlr and targetPlr ~= player then
-						if not player.Team or not targetPlr.Team or player.Team ~= targetPlr.Team then
-							local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
-							if tool then tool:Activate() end
-							local targetX = cam.ViewportSize.X * 0.75
-							local targetY = cam.ViewportSize.Y * 0.60
-							VirtualInputManager:SendMouseButtonEvent(targetX, targetY, 0, true, game, 0)
-							task.wait(0.01)
-							VirtualInputManager:SendMouseButtonEvent(targetX, targetY, 0, false, game, 0)
-						end
-					end
-				end
-			end
-		end)
-	else stopAutoshot() end
-end)
-
--- ==========================================
--- TAB 8 & 9: SPEED & JUMP PWR
--- ==========================================
-local Config = { WalkSpeed = originalSpeed, JumpPower = originalJumpPower, ForceSpeed = false, ForceJump = false }
-
-RunService.RenderStepped:Connect(function()
-	local char = player.Character
-	if char and char:FindFirstChildOfClass("Humanoid") then
-		local hum = char:FindFirstChildOfClass("Humanoid")
-		if Config.ForceSpeed then hum.WalkSpeed = Config.WalkSpeed end
-		if Config.ForceJump then hum.UseJumpPower = true hum.JumpPower = Config.JumpPower end
-	end
-end)
-
-local speedInput = createTextBox(tab8, "Enter WalkSpeed", "100", UDim2.new(0.1, 0, 0.15, 0), UDim2.new(0.8, 0, 0.25, 0))
-local speedSetBtn = createButton(tab8, "Set Speed", UDim2.new(0.1, 0, 0.5, 0), UDim2.new(0.8, 0, 0.3, 0), Color3.fromRGB(50, 150, 200), function()
-	local val = tonumber(speedInput.Text)
-	if val then
-		Config.WalkSpeed = val
-		Config.ForceSpeed = true
-	end
-end)
-
-local jumpInput = createTextBox(tab9, "Enter JumpPower", "150", UDim2.new(0.1, 0, 0.15, 0), UDim2.new(0.8, 0, 0.25, 0))
-local jumpSetBtn = createButton(tab9, "Set Jump Power", UDim2.new(0.1, 0, 0.5, 0), UDim2.new(0.8, 0, 0.3, 0), Color3.fromRGB(50, 150, 200), function()
-	local val = tonumber(jumpInput.Text)
-	if val then
-		Config.JumpPower = val
-		Config.ForceJump = true
-	end
-end)
-
--- ==========================================
--- TAB 10: FLY (ОНОВЛЕНО ДЛЯ BUILD A BOAT - ПОТУЖНИЙ POLІТ БЕЗ SEATPART)
--- ==========================================
-local flySpeed = 1
-local isFlying, upPressed, downPressed = false, false, false
-local bv, bg, flyConnection
-
-local function stopFlying()
-	isFlying = false 
-	if bv then bv:Destroy() bv = nil end 
-	if bg then bg:Destroy() bg = nil end
-	if flyConnection then flyConnection:Disconnect() flyConnection = nil end
-	local char = player.Character
-	if char and char:FindFirstChildOfClass("Humanoid") then 
-		char:FindFirstChildOfClass("Humanoid").PlatformStand = false 
-	end
-end
-
-local flyToggleBtn = createButton(tab10, "Fly: OFF", UDim2.new(0.1, 0, 0.1, 0), UDim2.new(0.8, 0, 0.2, 0), Color3.fromRGB(200, 50, 50), function() end)
-
-local function startFlying()
-	local char = player.Character
-	if not char or not char:FindFirstChild("HumanoidRootPart") then return end
-	
-	isFlying = true 
-	flyToggleBtn.Text = "Fly: ON" 
-	flyToggleBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
-	
-	local hrp = char.HumanoidRootPart 
-	local humanoid = char:FindFirstChildOfClass("Humanoid")
-	
-	-- У Build A Boat гравець прикріплюється (weld) до блоку, а не сідає. 
-	-- Знаходимо головний блок конструкції, до якого прикріплений гравець.
-	local flyRoot = hrp.AssemblyRootPart or hrp
-	humanoid.PlatformStand = true
-
-	bv = Instance.new("BodyVelocity", flyRoot) 
-	bv.MaxForce = Vector3.new(math.huge, math.huge, math.huge) 
-	bv.Velocity = Vector3.new(0, 0, 0)
-	
-	bg = Instance.new("BodyGyro", flyRoot) 
-	bg.MaxTorque = Vector3.new(math.huge, math.huge, math.huge) 
-	bg.P = 1000000 
-	bg.D = 500
-	bg.CFrame = workspace.CurrentCamera.CFrame
-
-	flyConnection = RunService.RenderStepped:Connect(function()
-		if not isFlying or not char or not char:FindFirstChild("HumanoidRootPart") then stopFlying() return end
-		
-		local cam = workspace.CurrentCamera 
-		bg.CFrame = cam.CFrame
-		local moveDir = humanoid.MoveDirection 
-		local baseVel = Vector3.new(0, 0, 0)
-		
-		-- Значно збільшено множник швидкості (150 замість 50) для потужної тяги
-		if moveDir.Magnitude > 0.01 then
-			local _, camY, _ = cam.CFrame:ToOrientation()
-			local flatCamCFrame = CFrame.Angles(0, camY, 0)
-			local localMove = flatCamCFrame:VectorToObjectSpace(moveDir)
-			local flyDir = (cam.CFrame.LookVector * -localMove.Z) + (cam.CFrame.RightVector * localMove.X)
-			baseVel = flyDir.Unit * (flySpeed * 150)
-		end
-		
-		local upDownVel = Vector3.new(0, 0, 0)
-		if upPressed then upDownVel = cam.CFrame.UpVector * (flySpeed * 150)
-		elseif downPressed then upDownVel = -cam.CFrame.UpVector * (flySpeed * 150) end
-		
-		bv.Velocity = baseVel + upDownVel
-	end)
-end
-
-flyToggleBtn.Activated:Connect(function()
-	if isFlying then stopFlying() flyToggleBtn.Text = "Fly: OFF" flyToggleBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
-	else startFlying() end
-end)
-
-local upBtn = createButton(tab10, "UP", UDim2.new(0.1, 0, 0.35, 0), UDim2.new(0.35, 0, 0.25, 0), Color3.fromRGB(50, 150, 200), function() end)
-local downBtn = createButton(tab10, "DOWN", UDim2.new(0.55, 0, 0.35, 0), UDim2.new(0.35, 0, 0.25, 0), Color3.fromRGB(200, 120, 0), function() end)
-local minusBtn = createButton(tab10, "-", UDim2.new(0.1, 0, 0.65, 0), UDim2.new(0.2, 0, 0.2, 0), Color3.fromRGB(150, 50, 200), function() end)
-local plusBtn = createButton(tab10, "+", UDim2.new(0.7, 0, 0.65, 0), UDim2.new(0.2, 0, 0.2, 0), Color3.fromRGB(150, 50, 200), function() end)
-
-local speedDisplay = Instance.new("TextLabel", tab10)
-speedDisplay.Size = UDim2.new(0.3, 0, 0.2, 0)
-speedDisplay.Position = UDim2.new(0.35, 0, 0.65, 0)
-speedDisplay.Text = "Spd: " .. tostring(flySpeed)
-speedDisplay.Font = Enum.Font.GothamBold
-speedDisplay.TextScaled = true
-speedDisplay.TextColor3 = Color3.new(1, 1, 1)
-speedDisplay.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
-local sdCorner = Instance.new("UICorner", speedDisplay)
-sdCorner.CornerRadius = UDim.new(0, 3)
-
-minusBtn.Activated:Connect(function() 
-	if flySpeed > 1 then 
-		flySpeed = flySpeed - 1 
-	elseif flySpeed <= 1 and flySpeed > 0.1 then 
-		flySpeed = flySpeed - 0.1 
-	end 
-	flySpeed = math.floor(flySpeed * 10 + 0.5) / 10 
-	speedDisplay.Text = "Spd: " .. tostring(flySpeed) 
-end)
-
-plusBtn.Activated:Connect(function() 
-	if flySpeed >= 1 then 
-		flySpeed = flySpeed + 1 
-	else 
-		flySpeed = flySpeed + 0.1 
-	end 
-	flySpeed = math.floor(flySpeed * 10 + 0.5) / 10
-	speedDisplay.Text = "Spd: " .. tostring(flySpeed) 
-end)
-
-upBtn.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then upPressed = true end end)
-upBtn.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then upPressed = false end end)
-downBtn.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then downPressed = true end end)
-downBtn.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then downPressed = false end end)
-
--- ==========================================
--- TAB 11: NOCLIP 
--- ==========================================
-local globalNoclipConnection, forwardNoclipConnection
-local isGlobalNoclip, isForwardNoclip = false, false
-
-local globalNoclipBtn = createButton(tab11, "Global Noclip: OFF", UDim2.new(0.1, 0, 0.2, 0), UDim2.new(0.8, 0, 0.25, 0), Color3.fromRGB(70, 70, 80), function() end)
-local forwardNoclipBtn = createButton(tab11, "Forward Noclip: OFF", UDim2.new(0.1, 0, 0.55, 0), UDim2.new(0.8, 0, 0.25, 0), Color3.fromRGB(70, 70, 80), function() end)
-
-local function stopGlobalNoclip()
-	isGlobalNoclip = false globalNoclipBtn.Text = "Global Noclip: OFF" globalNoclipBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 80)
-	if globalNoclipConnection then globalNoclipConnection:Disconnect() globalNoclipConnection = nil end
-end
-
-local function stopForwardNoclip()
-	isForwardNoclip = false forwardNoclipBtn.Text = "Forward Noclip: OFF" forwardNoclipBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 80)
-	if forwardNoclipConnection then forwardNoclipConnection:Disconnect() forwardNoclipConnection = nil end
-end
-
-globalNoclipBtn.Activated:Connect(function()
-	if isGlobalNoclip then stopGlobalNoclip() else
-		if isForwardNoclip then stopForwardNoclip() end
-		isGlobalNoclip = true globalNoclipBtn.Text = "Global Noclip: ON" globalNoclipBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
-		globalNoclipConnection = RunService.Stepped:Connect(function()
-			local char = player.Character
-			if char then for _, part in pairs(char:GetDescendants()) do if part:IsA("BasePart") then part.CanCollide = false end end end
-		end)
-	end
-end)
-
-forwardNoclipBtn.Activated:Connect(function()
-	if isForwardNoclip then stopForwardNoclip() else
-		if isGlobalNoclip then stopGlobalNoclip() end
-		isForwardNoclip = true forwardNoclipBtn.Text = "Forward Noclip: ON" forwardNoclipBtn.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
-		forwardNoclipConnection = RunService.Stepped:Connect(function()
-			local char = player.Character if not char then return end
-			local hrp = char:FindFirstChild("HumanoidRootPart") local hum = char:FindFirstChildOfClass("Humanoid")
-			if not hrp or not hum then return end
-			local moveDir = hum.MoveDirection local insideWall = false
-			if moveDir.Magnitude > 0.1 then
-				local rayParams = RaycastParams.new() rayParams.FilterDescendantsInstances = {char} rayParams.FilterType = Enum.RaycastFilterType.Exclude
-				local origins = { hrp.Position, hrp.Position + Vector3.new(0, 1.5, 0) }
-				for _, origin in ipairs(origins) do
-					local result = workspace:Raycast(origin, moveDir * 2.5, rayParams)
-					if result and result.Instance and result.Instance:IsA("BasePart") and result.Instance.CanCollide then insideWall = true break end
-				end
-			end
-			if insideWall then for _, part in pairs(char:GetDescendants()) do if part:IsA("BasePart") then part.CanCollide = false end end end
-		end)
-	end
-end)
-
--- ==========================================
--- TAB 12: TIME TELEPORT 
--- ==========================================
-local savedCFrameNormal = nil
-local savedCFrameTemp = nil
-local isTimeTeleporting = false 
-
-local tpSaveNormalBtn = createButton(tab12, "Save Normal", UDim2.new(0.05, 0, 0.1, 0), UDim2.new(0.42, 0, 0.2, 0), Color3.fromRGB(50, 50, 60), function()
-	local char = player.Character
-	if char and char:FindFirstChild("HumanoidRootPart") then savedCFrameNormal = char.HumanoidRootPart.CFrame end
-end)
-
-local tpGoNormalBtn = createButton(tab12, "TP Normal", UDim2.new(0.53, 0, 0.1, 0), UDim2.new(0.42, 0, 0.2, 0), Color3.fromRGB(50, 150, 200), function()
-	local char = player.Character
-	if char and char:FindFirstChild("HumanoidRootPart") and savedCFrameNormal then char.HumanoidRootPart.CFrame = savedCFrameNormal end
-end)
-
-local tpSaveTempBtn = createButton(tab12, "Save Temp", UDim2.new(0.05, 0, 0.38, 0), UDim2.new(0.42, 0, 0.2, 0), Color3.fromRGB(50, 50, 60), function()
-	local char = player.Character
-	if char and char:FindFirstChild("HumanoidRootPart") then savedCFrameTemp = char.HumanoidRootPart.CFrame end
-end)
-
-local tpTimeInput = createTextBox(tab12, "Secs", "5", UDim2.new(0.53, 0, 0.38, 0), UDim2.new(0.42, 0, 0.2, 0))
-
-local tpGoTimeBtn = createButton(tab12, "Time Teleport", UDim2.new(0.05, 0, 0.66, 0), UDim2.new(0.9, 0, 0.25, 0), Color3.fromRGB(200, 100, 50), function() end)
-
-tpGoTimeBtn.Activated:Connect(function()
-	if isTimeTeleporting then return end 
-	local char = player.Character
-	if char and char:FindFirstChild("HumanoidRootPart") and savedCFrameTemp then
-		local timeToWait = tonumber(tpTimeInput.Text)
-		if timeToWait and timeToWait > 0 then
-			isTimeTeleporting = true
-			local originalPos = char.HumanoidRootPart.CFrame 
-			char.HumanoidRootPart.CFrame = savedCFrameTemp 
-			
-			tpGoTimeBtn.Text = "Wait " .. timeToWait .. "s..."
-			tpGoTimeBtn.BackgroundColor3 = Color3.fromRGB(150, 150, 0)
-			
-			task.delay(timeToWait, function()
-				local currentChar = player.Character
-				if currentChar and currentChar:FindFirstChild("HumanoidRootPart") then
-					currentChar.HumanoidRootPart.CFrame = originalPos
-				end
-				tpGoTimeBtn.Text = "Time Teleport"
-				tpGoTimeBtn.BackgroundColor3 = Color3.fromRGB(200, 100, 50)
-				isTimeTeleporting = false
-			end)
-		end
-	end
-end)
-
--- ==========================================
--- СИСТЕМА ПОВНОГО І БЕЗПЕЧНОГО ОЧИЩЕННЯ
--- ==========================================
-player.CharacterAdded:Connect(function(newChar)
-	character = newChar
-	stopFlying()
-	stopGlobalNoclip()
-	stopForwardNoclip()
-	task.wait(1)
-	saveOriginals()
-end)
-
-closeBtn.Activated:Connect(function()
-	pcall(stopTeleporting)
-	pcall(stopSpectating)
-	pcall(stopFocusingHead)
-	pcall(stopAutoshot)
-	pcall(function() toggleLight(false) end)
-	if infJumpConnection then pcall(function() infJumpConnection:Disconnect() end) end
-	
-	Config.ForceSpeed = false
-	Config.ForceJump = false
-	pcall(stopFlying)
-	pcall(stopGlobalNoclip)
-	pcall(stopForwardNoclip)
-	
-	local c = player.Character
-	if c and c:FindFirstChildOfClass("Humanoid") then
-		c:FindFirstChildOfClass("Humanoid").WalkSpeed = originalSpeed
-		c:FindFirstChildOfClass("Humanoid").JumpPower = originalJumpPower
-		c:FindFirstChildOfClass("Humanoid").UseJumpPower = originalUseJumpPower
-		c:FindFirstChildOfClass("Humanoid").PlatformStand = false
-	end
-	
-	if screenGui then screenGui:Destroy() end
-end)
+-- Initialize Key System GUI
+CreateGUI()
